@@ -100,13 +100,12 @@ public class ClienteCRUD {
     public void eliminarCliente() {
         Integer id = validarYBuscarId();
         if (id == null) {
-            return; // Detiene si el ID es inválido o el cliente no existe
+            return;
         }
 
         Scanner sc = new Scanner(System.in);
         String respuesta;
 
-        // Criterio 2: Repetir mientras no responda exactamente S o N
         while (true) {
             System.out.print("¿Está seguro que desea eliminar este cliente? (S/N): ");
             respuesta = sc.nextLine().trim().toUpperCase();
@@ -122,7 +121,6 @@ public class ClienteCRUD {
             return;
         }
 
-        // Criterio 3: Ejecutar borrado en PostgreSQL si respondió 'S'
         String sql = "DELETE FROM clientes WHERE id = ?";
         try (Connection conn = ConexionDB.conectar();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -136,8 +134,37 @@ public class ClienteCRUD {
         }
     }
 
+    // MENÚ INTERACTIVO PARA PROBAR LAS 3 TAREAS
     public static void main(String[] args) {
         ClienteCRUD crud = new ClienteCRUD();
-        crud.eliminarCliente();
+        Scanner sc = new Scanner(System.in);
+        String opcion;
+
+        do {
+            System.out.println("\n=== GESTIÓN DE CLIENTES ===");
+            System.out.println("1. Crear cliente (CRUDJAVA-19)");
+            System.out.println("2. Buscar cliente por ID (CRUDJAVA-16)");
+            System.out.println("3. Eliminar cliente (CRUDJAVA-2)");
+            System.out.println("4. Salir");
+            System.out.print("Seleccione una opción: ");
+            opcion = sc.nextLine().trim();
+
+            switch (opcion) {
+                case "1":
+                    crud.crearCliente();
+                    break;
+                case "2":
+                    crud.validarYBuscarId();
+                    break;
+                case "3":
+                    crud.eliminarCliente();
+                    break;
+                case "4":
+                    System.out.println("Saliendo del sistema...");
+                    break;
+                default:
+                    System.err.println("Opción inválida. Ingrese un número del 1 al 4.");
+            }
+        } while (!opcion.equals("4"));
     }
 }
