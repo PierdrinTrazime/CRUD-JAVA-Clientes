@@ -2,6 +2,7 @@ package org.example;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Scanner;
 
@@ -51,8 +52,54 @@ public class ClienteCRUD {
             System.err.println("Error al insertar el cliente: " + e.getMessage());
         }
     }
+
+    public Integer validarYBuscarId() {
+        Scanner sc = new Scanner(System.in);
+        System.out.print("Ingrese el ID del cliente: ");
+        String entrada = sc.nextLine().trim();
+
+        int id;
+        try {
+            id = Integer.parseInt(entrada);
+        } catch (NumberFormatException e) {
+            if (entrada.matches("-?\\d+")) {
+                System.err.println("Error (desborde): el número es demasiado grande. Ingrese un ID entre 1 y " + Integer.MAX_VALUE + ".");
+            } else {
+                System.err.println("Error (formato inválido): no se permiten letras ni símbolos. Ingrese solo números enteros positivos.");
+            }
+            return null;
+        }
+
+        if (id <= 0) {
+            System.err.println("Error (valor no permitido): el ID debe ser mayor a 0 (no se admite cero ni negativos).");
+            return null;
+        }
+
+        String sql = "SELECT id, nombre, direccion, telefono FROM clientes WHERE id = ?";
+        try (Connection conn = ConexionDB.conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+
+            if (rs.next()) {
+                System.out.println("Cliente encontrado -> ID: " + rs.getInt("id")
+                        + " | Nombre: " + rs.getString("nombre")
+                        + " | Dirección: " + rs.getString("direccion")
+                        + " | Teléfono: " + rs.getString("telefono"));
+                return id;
+            } else {
+                System.out.println("No existe ningún cliente registrado con el ID " + id + ".");
+                return null;
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al buscar el cliente: " + e.getMessage());
+            return null;
+        }
+    }
+
     public static void main(String[] args) {
         ClienteCRUD crud = new ClienteCRUD();
-        crud.crearCliente();
+        crud.validarYBuscarId();
     }
 }
