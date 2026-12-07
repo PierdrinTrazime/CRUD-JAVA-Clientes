@@ -8,10 +8,10 @@ import java.util.Scanner;
 
 public class ClienteCRUD {
 
+    // TAREA 1: CRUDJAVA-19 (Capturar y validar datos del cliente)
     public void crearCliente() {
         Scanner sc = new Scanner(System.in);
 
-        // 1. Validar NOMBRE (2 a 100 caracteres)
         System.out.print("Ingrese el nombre del cliente (2 a 100 caracteres): ");
         String nombre = sc.nextLine().trim();
         if (nombre.isEmpty() || nombre.length() < 2 || nombre.length() > 100) {
@@ -19,7 +19,6 @@ public class ClienteCRUD {
             return;
         }
 
-        // 2. Validar DIRECCIÓN (5 a 150 caracteres)
         System.out.print("Ingrese la dirección del cliente (5 a 150 caracteres): ");
         String direccion = sc.nextLine().trim();
         if (direccion.isEmpty() || direccion.length() < 5 || direccion.length() > 150) {
@@ -27,7 +26,6 @@ public class ClienteCRUD {
             return;
         }
 
-        // 3. Normalizar y validar TELÉFONO (quita espacios y guiones)
         System.out.print("Ingrese el teléfono del cliente (8 a 15 dígitos): ");
         String telefono = sc.nextLine().replaceAll("[\\s-]+", "");
         if (!telefono.matches("\\d{8,15}")) {
@@ -35,7 +33,6 @@ public class ClienteCRUD {
             return;
         }
 
-        // 4. Guardar en PostgreSQL
         String sql = "INSERT INTO clientes (nombre, direccion, telefono) VALUES (?, ?, ?)";
 
         try (Connection conn = ConexionDB.conectar();
@@ -53,6 +50,7 @@ public class ClienteCRUD {
         }
     }
 
+    // TAREA 2: CRUDJAVA-16 (Validar el ID de búsqueda)
     public Integer validarYBuscarId() {
         Scanner sc = new Scanner(System.in);
         System.out.print("Ingrese el ID del cliente: ");
@@ -89,7 +87,7 @@ public class ClienteCRUD {
                         + " | Teléfono: " + rs.getString("telefono"));
                 return id;
             } else {
-                System.out.println("No existe ningún cliente registrado con el ID " + id + ".");
+                System.out.println("Cliente no encontrado con el ID " + id + ".");
                 return null;
             }
         } catch (SQLException e) {
@@ -98,8 +96,48 @@ public class ClienteCRUD {
         }
     }
 
+    // TAREA 3: CRUDJAVA-2 (Eliminar un cliente con confirmación)
+    public void eliminarCliente() {
+        Integer id = validarYBuscarId();
+        if (id == null) {
+            return; // Detiene si el ID es inválido o el cliente no existe
+        }
+
+        Scanner sc = new Scanner(System.in);
+        String respuesta;
+
+        // Criterio 2: Repetir mientras no responda exactamente S o N
+        while (true) {
+            System.out.print("¿Está seguro que desea eliminar este cliente? (S/N): ");
+            respuesta = sc.nextLine().trim().toUpperCase();
+
+            if (respuesta.equals("S") || respuesta.equals("N")) {
+                break;
+            }
+            System.err.println("Respuesta inválida. Por favor ingrese 'S' para confirmar o 'N' para cancelar.");
+        }
+
+        if (respuesta.equals("N")) {
+            System.out.println("La eliminación fue cancelada. El registro sigue disponible.");
+            return;
+        }
+
+        // Criterio 3: Ejecutar borrado en PostgreSQL si respondió 'S'
+        String sql = "DELETE FROM clientes WHERE id = ?";
+        try (Connection conn = ConexionDB.conectar();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+
+            ps.setInt(1, id);
+            if (ps.executeUpdate() > 0) {
+                System.out.println("Cliente eliminado correctamente de la base de datos.");
+            }
+        } catch (SQLException e) {
+            System.err.println("Error al eliminar el cliente: " + e.getMessage());
+        }
+    }
+
     public static void main(String[] args) {
         ClienteCRUD crud = new ClienteCRUD();
-        crud.validarYBuscarId();
+        crud.eliminarCliente();
     }
 }
