@@ -1,1 +1,1 @@
-#En mi defensa este es un proyecto para metodologia de software
+como ejecutar el proyecto, los requisitos (Java, PostgreSQL, Docker) metodologia de software
